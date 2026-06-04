@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FTSE GEIS Stock Screener & Quantitative Simulator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col selection:bg-teal-500 selection:text-slate-900">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-teal-500/20">
+                    <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent">FTSE GEIS Screener</h1>
+                    <p class="text-xs text-slate-400 font-medium">Bản Đặc Tả Kỹ Thuật & Trình Định Lượng Thực Nghiệm (v14.0)</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-teal-500/10 text-teal-400 border border-teal-500/20">
+                    <span class="w-2 h-2 rounded-full bg-teal-400 mr-2 animate-pulse"></span>
+                    Sẵn Sàng Cho Việt Nam (Emerging)
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Left Column: Knowledge, Story, Code Pipeline (Tabs) -->
+        <div class="w-full lg:w-3/5 flex flex-col space-y-6">
+            
+            <!-- Navigation Tabs -->
+            <div class="flex p-1 space-x-1 bg-slate-950 rounded-xl border border-slate-800">
+                <button onclick="switchTab('tab-story')" id="btn-tab-story" class="tab-btn w-1/3 py-2.5 text-sm font-semibold rounded-lg transition-all duration-200 bg-teal-500 text-slate-950 shadow-md">
+                    📖 Triết Lý & Câu Chuyện
+                </button>
+                <button onclick="switchTab('tab-rules')" id="btn-tab-rules" class="tab-btn w-1/3 py-2.5 text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition-all duration-200">
+                    ⚙️ Tiêu Chí Định Lượng
+                </button>
+                <button onclick="switchTab('tab-pipeline')" id="btn-tab-pipeline" class="tab-btn w-1/3 py-2.5 text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition-all duration-200">
+                    💻 Pipeline Dữ Liệu
+                </button>
+            </div>
+
+            <!-- Tab Content 1: Storytelling -->
+            <div id="tab-story" class="tab-content block space-y-6">
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800/80 shadow-xl space-y-6">
+                    <h2 class="text-xl font-bold text-teal-400 flex items-center gap-2">
+                        <span>🌊</span> Câu Chuyện Dòng Vốn Toàn Cầu & Những Chiếc Màng Lọc
+                    </h2>
+                    
+                    <p class="text-slate-300 leading-relaxed text-sm">
+                        Hãy tưởng tượng thị trường tài chính thế giới là một đại dương bao la, trong đó dòng vốn của các định chế tài chính, quỹ hưu trí quốc tế trị giá hàng ngàn tỷ USD chính là những luồng hải lưu khổng lồ. 
+                        Các quỹ này không thể tự mình bơi đi tìm kiếm từng rạn san hô nhỏ. Họ di chuyển theo một tấm bản đồ định vị tối cao: <strong>FTSE Global Equity Index Series (FTSE GEIS)</strong>.
+                    </p>
+
+                    <div class="border-l-4 border-emerald-500 bg-emerald-950/20 p-4 rounded-r-xl space-y-2">
+                        <h4 class="font-bold text-emerald-400 text-sm">💡 Ẩn ý sâu xa của bộ quy tắc vùng đệm (Buffers)</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Tại sao một cổ phiếu mới muốn vào rổ cần Free-float &gt; 15%, nhưng cổ phiếu cũ chỉ bị loại khi rớt xuống dưới 5%? 
+                            Nếu FTSE Russell thiết lập một bộ tiêu chuẩn cứng nhắc như nhau cho cả hai đối tượng, các quỹ đầu tư sẽ rơi vào trạng thái "quay vòng danh mục" liên tục (chỉ một biến động nhỏ về cơ cấu cổ đông sẽ bắt buộc quỹ bán hết và mua lại vào kỳ sau). Chi phí giao dịch phát sinh sẽ bòn rút trực tiếp hiệu quả đầu tư của hàng triệu người gửi tiền hưu trí trên thế giới. 
+                            <strong>Vùng đệm ra đời như một lớp giảm chấn cho sự ổn định.</strong>
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
+                            <span class="text-teal-400 text-lg font-bold">⏱️ Sát hạch 60 ngày giao dịch</span>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Để ngăn chặn các "cổ phiếu ma" – những công ty có vốn hóa ảo được dựng lên bằng các phiên giao dịch thỏa thuận hoặc làm giá nội bộ, FTSE yêu cầu cổ phiếu phải mở cửa giao dịch đều đặn. Nếu một mã "tắt thanh khoản" từ 60 ngày trở lên trong năm, nó sẽ bị tước quyền tham gia. Đối với IPO, tỷ lệ này được pro-rata hóa nghiêm ngặt ở mức 23.7%.
+                            </p>
+                        </div>
+                        <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
+                            <span class="text-teal-400 text-lg font-bold">🔌 Khớp nối an toàn Room Ngoại</span>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Một quốc gia dù có nhiều doanh nghiệp tỷ USD nhưng nếu "đóng cửa" không cho khối ngoại mua (hoặc room ngoại đã bị lấp đầy bởi các nhà đầu tư chiến lược), các quỹ ETF quốc tế sẽ bị nghẽn lệnh nếu đổ tiền vào. 
+                                Do đó, tiêu chuẩn <strong>Headroom tối thiểu 20%</strong> đối với cổ phiếu mới đảm bảo luôn có sẵn một khoang chứa đủ rộng để đón luồng vốn ngoại đáp xuống an toàn.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800/60 text-xs text-slate-400">
+                        <span class="font-semibold text-slate-300">📝 Tóm tắt triết lý:</span> Sàng lọc của FTSE Russell không chỉ đo lường xem doanh nghiệp có "to lớn" hay không, mà quan trọng hơn là đo lường xem dòng vốn quốc tế có thể **"vào dễ dàng - ra nhanh chóng - giao dịch an toàn"** tại doanh nghiệp đó hay không.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content 2: Quantitative Rules -->
+            <div id="tab-rules" class="tab-content hidden space-y-6">
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800/80 shadow-xl space-y-6">
+                    <h2 class="text-xl font-bold text-teal-400 flex items-center gap-2">
+                        <span>📐</span> Thang Đo Kỹ Thuật Định Lượng Chi Tiết
+                    </h2>
+
+                    <!-- Rule 1 -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="font-bold text-slate-200 text-sm">1. SÀNG LỌC KHÔNG GIAO DỊCH (TRADING SCREEN)</span>
+                            <span class="text-xs font-mono bg-teal-500/10 text-teal-400 px-2 py-0.5 rounded border border-teal-500/20">Ground Rules Sec. 6.1</span>
+                        </div>
+                        <p class="text-xs text-slate-400">
+                            Cổ phiếu bị loại nếu không phát sinh giao dịch khớp lệnh thực tế từ <strong class="text-slate-200">60 ngày trở lên</strong> trong 12 tháng lịch sử (không tính ngày nghỉ lễ, ngày đình chỉ giao dịch ngoài kế hoạch).
+                        </p>
+                        <div class="bg-slate-900 p-3 rounded-lg text-xs space-y-1 font-mono">
+                            <div class="text-emerald-400 font-semibold">// Quy tắc Pro-rata cho cổ phiếu mới niêm yết (IPO dưới 12 tháng):</div>
+                            <div>Max Non-Trading Days = Số ngày sàn mở cửa thực tế kể từ ngày lên sàn * (60 / 253)</div>
+                            <div class="text-teal-400">Ngưỡng giới hạn: Tỷ lệ ngày trống giao dịch < 23.7% tổng số ngày niêm yết</div>
+                        </div>
+                    </div>
+
+                    <!-- Rule 2 -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="font-bold text-slate-200 text-sm">2. THANH KHOẢN TRUNG VỊ (MEDIAN LIQUIDITY)</span>
+                            <span class="text-xs font-mono bg-teal-500/10 text-teal-400 px-2 py-0.5 rounded border border-teal-500/20">Liquidity Guide Sec. 3</span>
+                        </div>
+                        <p class="text-xs text-slate-400">
+                            Tỷ lệ quay vòng hàng ngày (Daily Turnover Ratio - DTR) tại ngày <span class="font-mono">t</span>:
+                        </p>
+                        <div class="bg-slate-900 p-3 rounded-lg text-center text-sm font-mono text-teal-400">
+                            DTR_t = [ matched_volume_t / (shares_in_issue_t * free_float_ratio) ] * 100%
+                        </div>
+                        <p class="text-xs text-slate-400">
+                            Tính giá trị trung vị (Median) hàng tháng từ chuỗi DTR. Tháng hợp lệ phải có <strong class="text-slate-200">tối thiểu 5 ngày giao dịch</strong>.
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <div class="bg-slate-900 p-3 rounded-lg space-y-1">
+                                <span class="font-bold text-teal-400">Cổ phiếu MỚI (Non-Constituent)</span>
+                                <p class="text-[11px] text-slate-400">Median hằng tháng <strong class="text-slate-200">>= 0.050%</strong></p>
+                                <p class="text-[11px] text-slate-400">Độ phủ: Đạt <strong class="text-slate-200">>= 10 / 12 tháng</strong></p>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-lg space-y-1">
+                                <span class="font-bold text-emerald-400">Cổ phiếu CŨ (Existing Constituent)</span>
+                                <p class="text-[11px] text-slate-400">Median hằng tháng <strong class="text-slate-200">>= 0.040%</strong></p>
+                                <p class="text-[11px] text-slate-400">Độ phủ: Đạt <strong class="text-slate-200">>= 8 / 12 tháng</strong></p>
+                            </div>
+                        </div>
+                        <div class="bg-amber-500/5 border border-amber-500/20 p-3 rounded-lg text-xs text-amber-300">
+                            ⚠️ <strong>Quy tắc làm tròn:</strong> Tuyệt đối không làm tròn số (ví dụ: 0.0399% không được làm tròn lên thành 0.040%).
+                        </div>
+                    </div>
+
+                    <!-- Rule 3 -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="font-bold text-slate-200 text-sm">3. TỰ DO CHUYỂN NHƯỢNG (FREE FLOAT)</span>
+                            <span class="text-xs font-mono bg-teal-500/10 text-teal-400 px-2 py-0.5 rounded border border-teal-500/20">Ground Rules Sec. 6.2</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <div class="bg-slate-900 p-3 rounded-lg space-y-1">
+                                <span class="font-bold text-teal-400">Cổ phiếu MỚI (Non-Constituent)</span>
+                                <p class="text-[11px] text-slate-400">Tỷ lệ Free-float yêu cầu: <strong class="text-slate-200">&gt; 15%</strong></p>
+                                <p class="text-[11px] text-slate-400">Nếu &lt;= 15% $\rightarrow$ Loại bỏ hoàn toàn.</p>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-lg space-y-1">
+                                <span class="font-bold text-emerald-400">Cổ phiếu CŨ (Existing Constituent)</span>
+                                <p class="text-[11px] text-slate-400">Tỷ lệ Free-float tối thiểu: <strong class="text-slate-200">&gt; 5%</strong></p>
+                                <p class="text-[11px] text-slate-400">Nếu từ <span class="text-slate-200">5% đến 15%</span>: Giữ lại rổ nhưng bóp nhỏ trọng số đầu tư.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rule 4 -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="font-bold text-slate-200 text-sm">4. SỨC CHỨA NGOẠI KHỐI (FOREIGN HEADROOM)</span>
+                            <span class="text-xs font-mono bg-teal-500/10 text-teal-400 px-2 py-0.5 rounded border border-teal-500/20">Guide to Calc. Sec. 6</span>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-lg text-center text-sm font-mono text-teal-400">
+                            Headroom = [ (FOL - Current Foreign Ownership) / FOL ] * 100%
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <div class="bg-slate-900 p-3 rounded-lg space-y-1">
+                                <span class="font-bold text-teal-400">Cổ phiếu MỚI (Non-Constituent)</span>
+                                <p class="text-[11px] text-slate-400">Headroom tối thiểu: <strong class="text-slate-200">&gt;= 20.0%</strong></p>
+                                <p class="text-[11px] text-slate-400">Hệ số phạt: `ror_factor` = 1.0 (Đạt)</p>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-lg space-y-1">
+                                <span class="font-bold text-emerald-400">Cổ phiếu CŨ (Existing Constituent)</span>
+                                <p class="text-[11px] text-slate-400">Bị loại hoàn toàn nếu Headroom <strong class="text-slate-200">&lt; 10.0%</strong></p>
+                                <p class="text-[11px] text-slate-400">Nếu kẹt trong vùng <span class="text-slate-200">10% - 20%</span>: Áp hệ số phạt <strong>`ror_factor` = 0.5</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Content 3: Data Pipeline Architecture -->
+            <div id="tab-pipeline" class="tab-content hidden space-y-6">
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800/80 shadow-xl space-y-6">
+                    <h2 class="text-xl font-bold text-teal-400 flex items-center gap-2">
+                        <span>💻</span> Kiến Trúc Pipeline Dữ Liệu Lập Trình
+                    </h2>
+
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Sơ đồ kiến trúc xử lý dòng dữ liệu thô (Raw Data) từ Vietstock để làm sạch trước khi tiến hành tính toán các bộ lọc trên hệ thống:
+                    </p>
+
+                    <!-- Pipeline Steps -->
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-3">
+                            <div class="flex-shrink-0 w-6 h-6 rounded-full bg-teal-500/20 text-teal-400 flex items-center justify-center font-bold text-xs">1</div>
+                            <div class="flex-1 space-y-1">
+                                <h4 class="text-sm font-bold text-slate-200">Data Cleansing (Làm sạch & Reindex)</h4>
+                                <p class="text-xs text-slate-400">
+                                    Tạo lịch giao dịch chuẩn `all_market_dates` của thị trường. Thực hiện Reindex dữ liệu của từng cổ phiếu để điền đầy đủ các ngày trống giao dịch với `matched_volume = 0`. Tiến hành Forward Fill (`ffill()`) cho giá đóng cửa và số lượng cổ phiếu lưu hành.
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start space-x-3">
+                            <div class="flex-shrink-0 w-6 h-6 rounded-full bg-teal-500/20 text-teal-400 flex items-center justify-center font-bold text-xs">2</div>
+                            <div class="flex-1 space-y-1">
+                                <h4 class="text-sm font-bold text-slate-200">Suspension Rows Drop (Xử lý Ngày Đình Chỉ)</h4>
+                                <p class="text-xs text-slate-400">
+                                    Quét qua tập dữ liệu những ngày cổ phiếu có quyết định đình chỉ chính thức từ sở giao dịch để loại bỏ hoàn toàn các hàng dữ liệu đó ra khỏi DataFrame. Không tính vào quỹ ngày trống giao dịch cũng như bài tính thanh khoản trung vị.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-3">
+                            <div class="flex-shrink-0 w-6 h-6 rounded-full bg-teal-500/20 text-teal-400 flex items-center justify-center font-bold text-xs">3</div>
+                            <div class="flex-1 space-y-1">
+                                <h4 class="text-sm font-bold text-slate-200">Execution Block (Khối Thực Thi Bộ Lọc)</h4>
+                                <p class="text-xs text-slate-400">
+                                    Chạy độc lập các lớp bộ lọc để tính toán: Đếm ngày trống giao dịch pro-rata, thanh khoản trung vị tháng, vùng đệm Free-float, và hệ số phạt room ngoại `ror_factor`.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-3">
+                            <div class="flex-shrink-0 w-6 h-6 rounded-full bg-teal-500/20 text-teal-400 flex items-center justify-center font-bold text-xs">4</div>
+                            <div class="flex-1 space-y-1">
+                                <h4 class="text-sm font-bold text-slate-200">Investable Capitalization & Segmentation</h4>
+                                <p class="text-xs text-slate-400">
+                                    Tính vốn hóa có thể đầu tư khả dụng sau khi áp dụng các hệ số free_float_factor và ror_factor đã điều chỉnh qua các lớp lọc. Sắp xếp giảm dần, tính tích lũy cộng dồn để phân bổ quy mô vốn hóa rổ: Large (0-68%), Mid (68-86%), Small (86-98%), Micro (98-100%).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Code Snippet -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-400">Python Pandas Core Logic (Bảo mật 100% tài liệu gốc):</span>
+                        </div>
+                        <pre class="bg-slate-900 p-4 rounded-xl border border-slate-800 text-xs text-slate-300 overflow-x-auto code-font">
+# Tính toán vốn hóa thị trường có thể đầu tư (Investable Market Cap)
+df['investable_market_cap_usd'] = (
+    df['close_price_vnd'] * df['shares_in_issue'] * df['free_float_factor'] * (df['foreign_ownership_limit'] * df['ror_factor'])
+) / USD_VND_RATE
+
+# Sắp xếp giảm dần và tính % tích lũy
+df = df.sort_values(by='investable_market_cap_usd', ascending=False)
+df['cum_weight'] = (df['investable_market_cap_usd'].cumsum() / df['investable_market_cap_usd'].sum()) * 100
+                        </pre>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Interactive Sandbox & Simulator -->
+        <div class="w-full lg:w-2/5 flex flex-col space-y-6">
+            
+            <!-- Global Interactive Controllers -->
+            <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800/80 shadow-xl space-y-4">
+                <h3 class="text-md font-bold text-teal-400 flex items-center gap-2">
+                    <span>⚙️</span> Tham Số Cấu Hình Kỳ Review (Động)
+                </h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-[11px] text-slate-400 font-semibold uppercase">Tỷ Giá USD/VND</label>
+                        <input type="number" id="param-fx" value="25400" onchange="runSimulation()" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-teal-400 font-semibold focus:outline-none focus:border-teal-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] text-slate-400 font-semibold uppercase">Tổng Tài Sản Quỹ (AUM)</label>
+                        <input type="text" id="param-aum" value="40,000,000,000" onchange="formatAndRun()" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-teal-400 font-semibold focus:outline-none focus:border-teal-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-[11px] text-slate-400 font-semibold uppercase">Tỷ Trọng Việt Nam Trong Chỉ Số (%)</label>
+                        <input type="number" id="param-weight" value="0.25" step="0.01" onchange="runSimulation()" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-teal-400 font-semibold focus:outline-none focus:border-teal-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulation Pipeline Results -->
+            <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800/80 shadow-xl space-y-4 flex-1 flex flex-col">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-md font-bold text-teal-400 flex items-center gap-2">
+                        <span>⚡</span> Trình Định Lượng Thực Nghiệm (Live Output)
+                    </h3>
+                    <button onclick="resetData()" class="text-xs text-slate-400 hover:text-teal-400 font-semibold transition-all">Đặt lại dữ liệu</button>
+                </div>
+
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Dưới đây là kết quả kiểm thử chạy qua pipeline thời gian thực của 6 kịch bản cổ phiếu Việt Nam (được cài đặt sẵn các bẫy điều kiện khác nhau):
+                </p>
+
+                <!-- Stock List Table / Grid -->
+                <div class="space-y-4 overflow-y-auto flex-1 max-h-[480px] pr-1">
+                    <div id="stock-container" class="space-y-3">
+                        <!-- Dynamic list populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Simulation Footer Flow Overview -->
+                <div class="border-t border-slate-800 pt-4 space-y-2">
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span>Tổng Vốn Hóa Đầu Tư Quốc Gia Đạt Chuẩn (Large + Mid):</span>
+                        <span id="summary-total-cap" class="font-bold text-slate-200">$0</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span>Tổng nguồn tiền giải ngân thụ động ước tính đổ vào:</span>
+                        <span id="summary-total-flow" class="font-bold text-teal-400">$0</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Interactive Stock Detail Modal / Inspector -->
+    <div id="inspector-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl flex flex-col">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-950/40">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center font-bold text-lg" id="modal-badge">
+                        -
+                    </div>
+                    <div>
+                        <h4 class="text-md font-bold text-slate-100" id="modal-title">Cổ phiếu</h4>
+                        <p class="text-xs text-slate-400" id="modal-subtitle">Chi tiết kịch bản kiểm thử</p>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 text-sm flex-1 overflow-y-auto" id="modal-content">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="p-6 border-t border-slate-800 bg-slate-950/40 flex justify-end">
+                <button onclick="closeModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition-all">Đóng chi tiết</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950 text-xs text-slate-500 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p>© 2026 FTSE Russell Index Simulation Tools. Phát triển dựa trên tài liệu pháp lý kỹ thuật chính thống.</p>
+            <p>Trực quan hóa hệ thống định lượng dòng vốn dành cho Chuyên viên Dữ liệu.</p>
+        </div>
+    </footer>
+
+    <!-- Core Scripting -->
+    <script>
+        // Tab switching logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+                tab.classList.remove('block');
+            });
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId).classList.add('block');
+
+            // Button highlights
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-teal-500', 'text-slate-950', 'shadow-md');
+                btn.classList.add('text-slate-400', 'hover:text-slate-200');
+            });
+
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('bg-teal-500', 'text-slate-950', 'shadow-md');
+            activeBtn.classList.remove('text-slate-400', 'hover:text-slate-200');
+        }
+
+        // Mock VN stock test cases structured exactly as raw data with various exceptions
+        let mockStocks = [
+            {
+                ticker: "VCB",
+                name: "Ngân hàng TMCP Ngoại thương Việt Nam",
+                is_existing_constituent: true,
+                passed_liquidity_months: 11,
+                zero_trade_days: 12,
+                free_float_ratio: 0.150, // 15% - Vừa khít biên dưới của vùng đệm cổ phiếu cũ
+                foreign_ownership_limit: 0.30,
+                current_foreign_ownership: 0.28, // Headroom rất nhỏ, bị rơi vào vùng kẹt
+                close_price_vnd: 92000,
+                shares_in_issue: 5589000000,
+                is_suspended: false,
+                is_surveillance: false
+            },
+            {
+                ticker: "HPG",
+                name: "Công ty Cổ phần Tập đoàn Hòa Phát",
+                is_existing_constituent: true,
+                passed_liquidity_months: 12,
+                zero_trade_days: 2,
+                free_float_ratio: 0.650, // Trôi nổi lớn cực kỳ tốt
+                foreign_ownership_limit: 0.49,
+                current_foreign_ownership: 0.22, // Headroom rất an toàn
+                close_price_vnd: 28500,
+                shares_in_issue: 5814000000,
+                is_suspended: false,
+                is_surveillance: false
+            },
+            {
+                ticker: "FPT",
+                name: "Công ty Cổ phần FPT",
+                is_existing_constituent: true,
+                passed_liquidity_months: 12,
+                zero_trade_days: 1,
+                free_float_ratio: 0.520,
+                foreign_ownership_limit: 0.49,
+                current_foreign_ownership: 0.485, // Headroom cực cạn kiệt, dính án phạt ROR < 10%
+                close_price_vnd: 135000,
+                shares_in_issue: 1270000000,
+                is_suspended: false,
+                is_surveillance: false
+            },
+            {
+                ticker: "ABC_IPO",
+                name: "Siêu Tập Đoàn IPO Vừa Lên Sàn",
+                is_existing_constituent: false, // Mã mới
+                passed_liquidity_months: 4, // Lên sàn chưa đủ 12 tháng nhưng lớn hơn 3 tháng (Pro-rata)
+                zero_trade_days: 8, // Pro-rata: 8 / (100 ngày mở cửa) = 8% < 23.7% -> Đạt!
+                free_float_ratio: 0.250,
+                foreign_ownership_limit: 0.49,
+                current_foreign_ownership: 0.05,
+                close_price_vnd: 85000,
+                shares_in_issue: 2000000000,
+                is_suspended: false,
+                is_surveillance: false,
+                is_ipo_test: true,
+                trading_days_since_listing: 95
+            },
+            {
+                ticker: "VNM_OLD",
+                name: "Công ty Cổ phần Sữa Việt Nam (Cổ phần cũ sụt giảm FF)",
+                is_existing_constituent: true,
+                passed_liquidity_months: 12,
+                zero_trade_days: 0,
+                free_float_ratio: 0.045, // < 5% -> Trượt vùng đệm cũ, loại bỏ!
+                foreign_ownership_limit: 0.49,
+                current_foreign_ownership: 0.15,
+                close_price_vnd: 66000,
+                shares_in_issue: 2089000000,
+                is_suspended: false,
+                is_surveillance: false
+            },
+            {
+                ticker: "EIB",
+                name: "Ngân hàng TMCP Xuất Nhập Khẩu Việt Nam (Dính giám sát)",
+                is_existing_constituent: true,
+                passed_liquidity_months: 11,
+                zero_trade_days: 14,
+                free_float_ratio: 0.450,
+                foreign_ownership_limit: 0.30,
+                current_foreign_ownership: 0.12,
+                close_price_vnd: 18500,
+                shares_in_issue: 1740000000,
+                is_suspended: false,
+                is_surveillance: true // Đang nằm trong diện giám sát hoặc cảnh báo nội địa
+            }
+        ];
+
+        // Format helpers
+        function formatNumber(num) {
+            return new Intl.NumberFormat('en-US').format(Math.round(num));
+        }
+
+        function formatAndRun() {
+            const input = document.getElementById('param-aum');
+            let rawVal = input.value.replace(/,/g, '');
+            if (!isNaN(rawVal) && rawVal !== "") {
+                input.value = new Intl.NumberFormat('en-US').format(rawVal);
+            }
+            runSimulation();
+        }
+
+        function resetData() {
+            document.getElementById('param-fx').value = "25400";
+            document.getElementById('param-aum').value = "40,000,000,000";
+            document.getElementById('param-weight').value = "0.25";
+            runSimulation();
+        }
+
+        // Calculation Pipeline
+        function runSimulation() {
+            const fxRate = parseFloat(document.getElementById('param-fx').value) || 25400;
+            const aumInput = document.getElementById('param-aum').value.replace(/,/g, '');
+            const aum = parseFloat(aumInput) || 40000000000;
+            const vnWeight = parseFloat(document.getElementById('param-weight').value) / 100 || 0.0025;
+
+            let eligibleStocks = [];
+            let totalInvestableCapUSD = 0;
+
+            const container = document.getElementById('stock-container');
+            container.innerHTML = "";
+
+            mockStocks.forEach((stock, idx) => {
+                let passed = true;
+                let notes = [];
+                let freeFloatFactor = stock.free_float_ratio;
+                let rorFactor = 1.0;
+
+                // 1. Trading Screen & Pro-rata rules
+                let tradingPassed = true;
+                if (stock.is_ipo_test) {
+                    const maxAllowedZeroDays = Math.round(stock.trading_days_since_listing * (60 / 253));
+                    if (stock.zero_trade_days >= maxAllowedZeroDays) {
+                        tradingPassed = false;
+                        passed = false;
+                        notes.push(`Trượt Trading Screen Pro-rata (Có ${stock.zero_trade_days} ngày nghỉ / Max cho phép: ${maxAllowedZeroDays} ngày)`);
+                    } else {
+                        notes.push(`Đạt Trading Screen Pro-rata (${stock.zero_trade_days} ngày trống)`);
+                    }
+                } else {
+                    if (stock.zero_trade_days >= 60) {
+                        tradingPassed = false;
+                        passed = false;
+                        notes.push(`Trượt Trading Screen (Có ${stock.zero_trade_days} ngày trống giao dịch >= 60 ngày)`);
+                    }
+                }
+
+                // 2. Liquidity Month Coverage (Median Test)
+                let liquidityPassed = true;
+                if (stock.is_existing_constituent) {
+                    if (stock.passed_liquidity_months < 8) {
+                        liquidityPassed = false;
+                        passed = false;
+                        notes.push(`Trượt bài test Median hằng tháng (Đạt ${stock.passed_liquidity_months}/12 tháng / Cần tối thiểu 8 tháng)`);
+                    }
+                } else {
+                    if (stock.passed_liquidity_months < 10) {
+                        liquidityPassed = false;
+                        passed = false;
+                        notes.push(`Trượt bài test Median hằng tháng (Đạt ${stock.passed_liquidity_months}/12 tháng / Cần tối thiểu 10 tháng)`);
+                    }
+                }
+
+                // 3. Free-float buffer areas
+                if (stock.is_existing_constituent) {
+                    if (stock.free_float_ratio <= 0.05) {
+                        passed = false;
+                        notes.push(`Loại bỏ: Tỷ lệ Free-float sụt giảm sâu <= 5% (Hiện tại: ${(stock.free_float_ratio * 100).toFixed(1)}%)`);
+                    } else if (stock.free_float_ratio <= 0.15) {
+                        notes.push(`⚠️ Vùng đệm Free-float: Giữ lại rổ nhưng bóp nhỏ trọng số đầu tư xuống ${(stock.free_float_ratio * 100).toFixed(1)}%`);
+                    }
+                } else {
+                    if (stock.free_float_ratio <= 0.15) {
+                        passed = false;
+                        notes.push(`Mã mới bị loại: Tỷ lệ Free-float <= 15% (Hiện tại: ${(stock.free_float_ratio * 100).toFixed(1)}%)`);
+                    }
+                }
+
+                // 4. Foreign Headroom buffers
+                const headroom = ((stock.foreign_ownership_limit - stock.current_foreign_ownership) / stock.foreign_ownership_limit) * 100;
+                if (stock.is_existing_constituent) {
+                    if (headroom < 10.0) {
+                        passed = false;
+                        notes.push(`Loại bỏ: Room ngoại cạn kiệt < 10% (Headroom hiện tại: ${headroom.toFixed(2)}%)`);
+                    } else if (headroom < 20.0) {
+                        rorFactor = 0.5;
+                        notes.push(`⚠️ Áp phạt Downweight: Room trống ngoại bị nghẽn (Headroom: ${headroom.toFixed(2)}%), giảm 50% ror_factor`);
+                    }
+                } else {
+                    if (headroom < 20.0) {
+                        passed = false;
+                        notes.push(`Mã mới bị loại: Sức chứa ngoại khối không đạt yêu cầu < 20% (Headroom: ${headroom.toFixed(2)}%)`);
+                    }
+                }
+
+                // 5. Surveillance screening
+                if (stock.is_surveillance) {
+                    passed = false;
+                    notes.push("Loại bỏ: Đang nằm trong diện giám sát hoặc cảnh báo nội địa (ST/Alert/Administrative)");
+                }
+
+                // Calculations
+                const fullMarketCapUSD = (stock.close_price_vnd * stock.shares_in_issue) / fxRate;
+                const investableMarketCapUSD = passed ? (fullMarketCapUSD * freeFloatFactor * (stock.foreign_ownership_limit * rorFactor)) : 0;
+
+                if (passed) {
+                    totalInvestableCapUSD += investableMarketCapUSD;
+                    eligibleStocks.push({
+                        ticker: stock.ticker,
+                        name: stock.name,
+                        investableMarketCapUSD,
+                        fullMarketCapUSD,
+                        passed,
+                        notes,
+                        rorFactor,
+                        freeFloatFactor,
+                        headroom,
+                        is_existing_constituent: stock.is_existing_constituent
+                    });
+                } else {
+                    // Non-eligible rendering data
+                    renderStockCard(stock, false, investableMarketCapUSD, 0, 0, notes, idx);
+                }
+            });
+
+            // Calculate internal weights & estimated inflows for eligible ones
+            eligibleStocks.sort((a, b) => b.investableMarketCapUSD - a.investableMarketCapUSD);
+            
+            // Define size segmentation based on cumulative distribution
+            eligibleStocks.forEach((stock, index) => {
+                const weight = stock.investableMarketCapUSD / totalInvestableCapUSD;
+                const inflow = aum * vnWeight * weight;
+                renderStockCard(stock, true, stock.investableMarketCapUSD, weight * 100, inflow, stock.notes, index);
+            });
+
+            // Summary outputs
+            document.getElementById('summary-total-cap').textContent = '$' + formatNumber(totalInvestableCapUSD);
+            document.getElementById('summary-total-flow').textContent = '$' + formatNumber(aum * vnWeight);
+        }
+
+        function renderStockCard(stock, passed, cap, weightPercent, inflow, notes, index) {
+            const container = document.getElementById('stock-container');
+            
+            const card = document.createElement('div');
+            card.className = `p-4 rounded-xl border transition-all duration-200 cursor-pointer ${
+                passed 
+                ? 'bg-slate-900/60 border-slate-800 hover:border-teal-500/50' 
+                : 'bg-slate-950/40 border-slate-900/80 opacity-60 hover:opacity-100 hover:border-slate-800'
+            }`;
+            card.onclick = () => openModal(stock, passed, cap, weightPercent, inflow, notes);
+
+            const badgeColor = passed ? 'bg-teal-500/10 text-teal-400 border-teal-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+            const badgeText = passed ? 'Đạt Sàng Lọc' : 'Bị Loại Bỏ';
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-sm font-bold tracking-tight text-slate-100">${stock.ticker}</span>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border ${badgeColor}">
+                            ${badgeText}
+                        </span>
+                    </div>
+                    <span class="text-xs font-mono font-bold ${passed ? 'text-teal-400' : 'text-slate-500'}">
+                        ${passed ? '$' + formatNumber(inflow) : '$0'}
+                    </span>
+                </div>
+                <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
+                    <span class="truncate max-w-[180px]">${stock.name}</span>
+                    <span>${passed ? `Trọng số: ${weightPercent.toFixed(2)}%` : 'Không phân bổ'}</span>
+                </div>
+            `;
+
+            container.appendChild(card);
+        }
+
+        // Modal / Inspector Details
+        function openModal(stock, passed, cap, weightPercent, inflow, notes) {
+            const modal = document.getElementById('inspector-modal');
+            const badge = document.getElementById('modal-badge');
+            const title = document.getElementById('modal-title');
+            const subtitle = document.getElementById('modal-subtitle');
+            const content = document.getElementById('modal-content');
+
+            badge.textContent = stock.ticker;
+            badge.className = `w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg ${passed ? 'bg-teal-500/10 text-teal-400' : 'bg-rose-500/10 text-rose-400'}`;
+            title.textContent = stock.name;
+            subtitle.textContent = stock.is_existing_constituent ? 'Cổ phiếu Cũ đang nằm trong rổ' : 'Cổ phiếu Mới ứng viên';
+
+            let notesListHtml = notes.map(n => `<li class="flex items-start gap-2"><span>•</span> <span>${n}</span></li>`).join('');
+
+            content.innerHTML = `
+                <div class="space-y-4 text-xs">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-950 p-3 rounded-lg space-y-1">
+                            <span class="text-slate-400">Trạng thái rà soát</span>
+                            <p class="font-bold text-slate-200">${passed ? 'Đạt chuẩn' : 'Bị loại'}</p>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-lg space-y-1">
+                            <span class="text-slate-400">Dự báo Dòng tiền giải ngân</span>
+                            <p class="font-bold text-teal-400">${passed ? '$' + formatNumber(inflow) : '$0'}</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <span class="font-semibold text-slate-300">Nhật ký bộ lọc kỹ thuật:</span>
+                        <ul class="space-y-1 text-slate-400 border-l border-slate-800 pl-3">
+                            ${notesListHtml || '<li>• Không có ghi chú đặc biệt nào</li>'}
+                        </ul>
+                    </div>
+
+                    <div class="space-y-2 border-t border-slate-800/80 pt-3">
+                        <span class="font-semibold text-slate-300">Dữ liệu phân tích chi tiết:</span>
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] text-slate-400">
+                            <div class="flex justify-between border-b border-slate-800 pb-1">
+                                <span>Thanh khoản trung vị hằng tháng:</span>
+                                <span class="font-semibold text-slate-200 font-mono">${stock.passed_liquidity_months}/12 đạt</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-800 pb-1">
+                                <span>Tỷ lệ Free-float thực tế:</span>
+                                <span class="font-semibold text-slate-200 font-mono">${(stock.free_float_ratio ? stock.free_float_ratio * 100 : 0).toFixed(1)}%</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-800 pb-1">
+                                <span>Sức chứa ngoại khối (Room trống):</span>
+                                <span class="font-semibold text-slate-200 font-mono">${stock.headroom ? stock.headroom.toFixed(2) : '100'}%</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-800 pb-1">
+                                <span>Vốn hóa khả dụng đầu tư:</span>
+                                <span class="font-semibold text-slate-200 font-mono">${passed ? '$' + formatNumber(cap) : '$0'}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('inspector-modal').classList.add('hidden');
+        }
+
+        // Initialize simulation on load
+        window.onload = function() {
+            runSimulation();
+        }
+    </script>
+</body>
+</html>
